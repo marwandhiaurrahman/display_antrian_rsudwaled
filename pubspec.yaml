@@ -1,6 +1,6 @@
 name: display_antrian_rsudwaled
-description: "A new Flutter project."
-publish_to: 'none'
+description: "Display Antrian Farmasi RSUD Waled"
+publish_to: "none"
 version: 0.1.0+1
 
 environment:

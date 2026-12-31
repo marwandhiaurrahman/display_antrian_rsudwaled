@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:video_player/video_player.dart';
 
@@ -35,14 +36,18 @@ class _VideoAndInfoColumnState extends State<VideoAndInfoColumn> {
   @override
   void didUpdateWidget(covariant VideoAndInfoColumn oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.videos.isEmpty && widget.videos.isNotEmpty) {
-      _currentIndex = 0;
-      _initVideo(0);
-    } else if (oldWidget.videos.isNotEmpty &&
-        widget.videos.isNotEmpty &&
-        oldWidget.videos.first != widget.videos.first) {
-      _currentIndex = 0;
-      _initVideo(0);
+    if (!listEquals(oldWidget.videos, widget.videos)) {
+      if (widget.videos.isEmpty) return;
+      final currentUrl = oldWidget.videos.isNotEmpty
+          ? oldWidget.videos[_currentIndex % oldWidget.videos.length]
+          : null;
+      final newIndex = currentUrl != null ? widget.videos.indexOf(currentUrl) : -1;
+      if (newIndex != -1) {
+        _currentIndex = newIndex;
+      } else {
+        _currentIndex = 0;
+        _initVideo(0);
+      }
     }
   }
 

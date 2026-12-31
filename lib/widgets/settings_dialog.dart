@@ -70,7 +70,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
               controller: _urlController,
               style: const TextStyle(color: Colors.white),
               decoration: InputDecoration(
-                hintText: 'http://siramah.test',
+                hintText: 'https://siramah.rsudwaled.com',
                 hintStyle: const TextStyle(color: Color(0xFF64748B)),
                 filled: true,
                 fillColor: const Color(0xFF1E293B),

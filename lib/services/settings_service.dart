@@ -16,7 +16,7 @@ class SettingsService {
   static const String _keyBaseUrl = 'siramah_base_url';
   static const String _keyLantai = 'siramah_farmasi_lantai';
 
-  static const String defaultBaseUrl = 'http://siramah.test';
+  static const String defaultBaseUrl = 'https://siramah.rsudwaled.com';
   static const int defaultLantai = 2;
 
   Future<AppSettings> load() async {

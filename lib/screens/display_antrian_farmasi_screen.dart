@@ -39,6 +39,7 @@ class _DisplayAntrianFarmasiScreenState
   String? _lastError;
 
   Timer? _pollTimer;
+  Timer? _videoRefreshTimer;
   bool _isFetching = false;
 
   @override
@@ -54,7 +55,10 @@ class _DisplayAntrianFarmasiScreenState
       _settings = loaded;
       _videos = _apiService.buildVideoUrls(loaded.baseUrl);
     });
-    await _fetchQueue();
+    await Future.wait([
+      _fetchQueue(),
+      _refreshVideos(),
+    ]);
     _startPolling();
   }
 
@@ -62,6 +66,19 @@ class _DisplayAntrianFarmasiScreenState
     _pollTimer?.cancel();
     _pollTimer = Timer.periodic(const Duration(seconds: 3), (_) {
       _fetchQueue();
+    });
+
+    _videoRefreshTimer?.cancel();
+    _videoRefreshTimer = Timer.periodic(const Duration(minutes: 10), (_) {
+      _refreshVideos();
+    });
+  }
+
+  Future<void> _refreshVideos() async {
+    final urls = await _apiService.fetchVideoUrls(baseUrl: _settings.baseUrl);
+    if (!mounted) return;
+    setState(() {
+      _videos = urls;
     });
   }
 
@@ -152,12 +169,16 @@ class _DisplayAntrianFarmasiScreenState
       _videos = _apiService.buildVideoUrls(updated.baseUrl);
       _lastError = null;
     });
-    await _fetchQueue();
+    await Future.wait([
+      _fetchQueue(),
+      _refreshVideos(),
+    ]);
   }
 
   @override
   void dispose() {
     _pollTimer?.cancel();
+    _videoRefreshTimer?.cancel();
     _apiService.dispose();
     _audioService.dispose();
     super.dispose();

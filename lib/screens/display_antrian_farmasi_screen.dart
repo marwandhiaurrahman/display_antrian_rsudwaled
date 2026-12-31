@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import '../models/farmasi_queue.dart';
+import '../services/app_update_service.dart';
 import '../services/farmasi_api_service.dart';
 import '../services/queue_audio_service.dart';
 import '../services/settings_service.dart';
@@ -9,6 +10,7 @@ import '../widgets/display_footer.dart';
 import '../widgets/display_header.dart';
 import '../widgets/queue_call_column.dart';
 import '../widgets/settings_dialog.dart';
+import '../widgets/update_dialog.dart';
 import '../widgets/video_and_info_column.dart';
 
 class DisplayAntrianFarmasiScreen extends StatefulWidget {
@@ -22,6 +24,7 @@ class DisplayAntrianFarmasiScreen extends StatefulWidget {
 class _DisplayAntrianFarmasiScreenState
     extends State<DisplayAntrianFarmasiScreen> {
   final FarmasiApiService _apiService = FarmasiApiService();
+  final AppUpdateService _updateService = AppUpdateService();
   final SettingsService _settingsService = SettingsService();
   final QueueAudioService _audioService = QueueAudioService();
 
@@ -60,6 +63,49 @@ class _DisplayAntrianFarmasiScreenState
       _refreshVideos(),
     ]);
     _startPolling();
+    unawaited(_checkForUpdate(baseUrl: loaded.baseUrl, silent: true));
+  }
+
+  Future<void> _checkForUpdate({
+    required String baseUrl,
+    bool silent = false,
+  }) async {
+    try {
+      final info = await _updateService.checkForUpdate(baseUrl: baseUrl);
+      if (!mounted) return;
+
+      if (info != null && info.hasUpdate) {
+        await showDialog<void>(
+          context: context,
+          barrierDismissible: !info.forceUpdate,
+          builder: (_) => UpdateDialog(
+            info: info,
+            updateService: _updateService,
+          ),
+        );
+      } else if (!silent) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              info == null
+                  ? 'Informasi versi belum tersedia di server.'
+                  : 'Aplikasi sudah versi terbaru (v${info.currentVersion}).',
+            ),
+            backgroundColor: const Color(0xFF065F46),
+          ),
+        );
+      }
+    } catch (e) {
+      if (!mounted || silent) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Gagal mengecek update: ${e.toString().replaceFirst('Exception: ', '')}',
+          ),
+          backgroundColor: const Color(0xFF7F1D1D),
+        ),
+      );
+    }
   }
 
   void _startPolling() {
@@ -159,6 +205,7 @@ class _DisplayAntrianFarmasiScreenState
       builder: (_) => SettingsDialog(
         initialSettings: _settings,
         onTestBell: () => _audioService.testBell(),
+        onCheckUpdate: (url) => _checkForUpdate(baseUrl: url),
       ),
     );
 
@@ -180,6 +227,7 @@ class _DisplayAntrianFarmasiScreenState
     _pollTimer?.cancel();
     _videoRefreshTimer?.cancel();
     _apiService.dispose();
+    _updateService.dispose();
     _audioService.dispose();
     super.dispose();
   }

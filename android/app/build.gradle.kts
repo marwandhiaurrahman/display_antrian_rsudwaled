@@ -47,3 +47,20 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+tasks.configureEach {
+    if (name == "assembleRelease") {
+        doLast {
+            val flutterApkDir = rootProject.layout.buildDirectory.dir("app/outputs/flutter-apk").get().asFile
+            val appName = "display_antrian_rsudwaled"
+            val version = flutter.versionName
+
+            flutterApkDir.listFiles { file ->
+                (file.name.startsWith("app-") && file.name.endsWith("-release.apk")) || file.name == "app-release.apk"
+            }?.forEach { apk ->
+                val newName = apk.name.replaceFirst("app-", "$appName-v$version-")
+                apk.copyTo(File(flutterApkDir, newName), overwrite = true)
+            }
+        }
+    }
+}

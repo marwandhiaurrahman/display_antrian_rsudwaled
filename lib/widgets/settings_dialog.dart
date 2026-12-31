@@ -6,10 +6,12 @@ class SettingsDialog extends StatefulWidget {
     super.key,
     required this.initialSettings,
     required this.onTestBell,
+    required this.onCheckUpdate,
   });
 
   final AppSettings initialSettings;
   final VoidCallback onTestBell;
+  final Future<void> Function(String baseUrl) onCheckUpdate;
 
   @override
   State<SettingsDialog> createState() => _SettingsDialogState();
@@ -131,14 +133,34 @@ class _SettingsDialogState extends State<SettingsDialog> {
               },
             ),
             const SizedBox(height: 16),
-            OutlinedButton.icon(
-              onPressed: widget.onTestBell,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: const Color(0xFF34D399),
-                side: const BorderSide(color: Color(0xFF34D399)),
-              ),
-              icon: const Icon(Icons.notifications_active, size: 18),
-              label: const Text('Tes Suara Bel'),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: widget.onTestBell,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFF34D399),
+                    side: const BorderSide(color: Color(0xFF34D399)),
+                  ),
+                  icon: const Icon(Icons.notifications_active, size: 18),
+                  label: const Text('Tes Suara Bel'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: () {
+                    final url = _urlController.text.trim();
+                    widget.onCheckUpdate(
+                      url.isEmpty ? SettingsService.defaultBaseUrl : url,
+                    );
+                  },
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFF38BDF8),
+                    side: const BorderSide(color: Color(0xFF38BDF8)),
+                  ),
+                  icon: const Icon(Icons.system_update, size: 18),
+                  label: const Text('Cek Update'),
+                ),
+              ],
             ),
           ],
         ),
